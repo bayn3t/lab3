@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seattle Map: Parks, Neighborhoods & Students</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    #map {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 0;
+    }
+
+    /* Floating side panel */
+    #side-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 380px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: -3px 0 12px rgba(0, 0, 0, 0.25);
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    p {
+      text-align: center;
+      font-size: 14px;
+      color: #444;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f2f2f2;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    /* Hide panel on small screens */
+    @media (max-width: 1024px) {
+      #side-panel {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <div id="side-panel">
+    <h1>Seattle Map Data</h1>
+    <p>Parks & Neighborhoods with Student Population</p>
+    <table id="geojson-table">
+      <thead>
+        <tr>
+          <th onclick="sortTable(0)">Name ⬍</th>
+          <th onclick="sortTable(1)">Type ⬍</th>
+          <th onclick="sortTable(2)">Rating ⬍</th>
+          <th onclick="sortTable(3)">Students ⬍</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows added dynamically -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    const map = L.map('map').setView([47.61, -122.33], 12);
+
+    // Add basemap
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const tableBody = document.querySelector("#geojson-table tbody");
+    let studentData = {};
+
+    // Load student population data
+    fetch('assets/student_population.geojson')
+      .then(res => res.json())
+      .then(data => {
+        data.features.forEach(f => {
+          const name = f.properties.name;
+          studentData[name] = f.properties.students;
+        });
+      })
+      .then(() => {
+        // Load map features
+        fetch('assets/map.geojson')
+          .then(res => res.json())
+          .then(mapData => {
+            const layer = L.geoJSON(mapData, {
+              onEachFeature: (feature, layer) => {
+                const props = feature.properties;
+                const students = studentData[props.name] || "N/A";
+
+                const popup = `
+                  <b>${props.name}</b><br>
+                  Type: ${props.type}<br>
+                  Rating: ${props.rating}<br>
+                  Students: ${students}
+                `;
+                layer.bindPopup(popup);
+
+                // Table entry
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                  <td>${props.name}</td>
+                  <td>${props.type}</td>
+                  <td>${props.rating}</td>
+                  <td>${students}</td>
+                `;
+                row.addEventListener("click", () => {
+                  map.setView(layer.getLatLng(), 14);
+                  layer.openPopup();
+                });
+                tableBody.appendChild(row);
+              }
+            }).addTo(map);
+
+            map.fitBounds(layer.getBounds());
+          });
+      });
+
+    // Sorting function
+    function sortTable(columnIndex) {
+      const table = document.getElementById("geojson-table");
+      let switching = true;
+      let dir = "asc";
+      let switchCount = 0;
+
+      while (switching) {
+        switching = false;
+        const rows = table.rows;
+
+        for (let i = 1; i < rows.length - 1; i++) {
+          let shouldSwitch = false;
+          const x = rows[i].getElementsByTagName("TD")[columnIndex];
+          const y = rows[i + 1].getElementsByTagName("TD")[columnIndex];
+
+          let xVal = x.innerText.toLowerCase();
+          let yVal = y.innerText.toLowerCase();
+
+          const xNum = parseFloat(xVal);
+          const yNum = parseFloat(yVal);
+
+          if (!isNaN(xNum) && !isNaN(yNum)) {
+            xVal = xNum;
+            yVal = yNum;
+          }
+
+          if (dir === "asc" && xVal > yVal) {
+            shouldSwitch = true;
+            break;
+          }
+          if (dir === "desc" && xVal < yVal) {
+            shouldSwitch = true;
+            break;
+          }
+        }
+
+        if (shouldSwitch) {
+          rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+          switching = true;
+          switchCount++;
+        } else {
+          if (switchCount === 0 && dir === "asc") {
+            dir = "desc";
+            switching = true;
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

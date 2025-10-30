@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { "name": "Ballard", "type": "Neighborhood", "rating": 8.5 }, "geometry": { "type": "Point", "coordinates": [-122.3681964841576, 47.66957107259944] }},
+    { "type": "Feature", "properties": { "name": "Discovery Park", "type": "Park", "rating": 9.5 }, "geometry": { "type": "Point", "coordinates": [-122.40457083973422, 47.658645283849864] }},
+    { "type": "Feature", "properties": { "name": "U District", "type": "Neighborhood", "rating": 8.5 }, "geometry": { "type": "Point", "coordinates": [-122.29882924028709, 47.66336502603616] }},
+    { "type": "Feature", "properties": { "name": "Greenlake", "type": "Park", "rating": 9.5 }, "geometry": { "type": "Point", "coordinates": [-122.32775202521027, 47.68467582150933] }},
+    { "type": "Feature", "properties": { "name": "Montlake", "type": "Neighborhood", "rating": 10.0 }, "geometry": { "type": "Point", "coordinates": [-122.30518909322532, 47.646618926062104] }},
+    { "type": "Feature", "properties": { "name": "Magnuson", "type": "Park", "rating": 7.5 }, "geometry": { "type": "Point", "coordinates": [-122.2577877131963, 47.68048831485498] }},
+    { "type": "Feature", "properties": { "name": "Capitol Hill", "type": "Neighborhood", "rating": 9.0 }, "geometry": { "type": "Point", "coordinates": [-122.319, 47.623] }},
+    { "type": "Feature", "properties": { "name": "Fremont", "type": "Neighborhood", "rating": 8.8 }, "geometry": { "type": "Point", "coordinates": [-122.350, 47.650] }},
+    { "type": "Feature", "properties": { "name": "Wallingford", "type": "Neighborhood", "rating": 8.2 }, "geometry": { "type": "Point", "coordinates": [-122.336, 47.661] }},
+    { "type": "Feature", "properties": { "name": "Ravenna", "type": "Neighborhood", "rating": 8.7 }, "geometry": { "type": "Point", "coordinates": [-122.300, 47.675] }},
+    { "type": "Feature", "properties": { "name": "Gas Works Park", "type": "Park", "rating": 9.0 }, "geometry": { "type": "Point", "coordinates": [-122.336, 47.645] }},
+    { "type": "Feature", "properties": { "name": "Volunteer Park", "type": "Park", "rating": 8.9 }, "geometry": { "type": "Point", "coordinates": [-122.314, 47.631] }},
+    { "type": "Feature", "properties": { "name": "South Lake Union", "type": "Neighborhood", "rating": 7.8 }, "geometry": { "type": "Point", "coordinates": [-122.340, 47.623] }},
+    { "type": "Feature", "properties": { "name": "Rainier Valley", "type": "Neighborhood", "rating": 7.2 }, "geometry": { "type": "Point", "coordinates": [-122.285, 47.550] }},
+    { "type": "Feature", "properties": { "name": "Alki Beach", "type": "Park", "rating": 9.3 }, "geometry": { "type": "Point", "coordinates": [-122.414, 47.576] }}
+  ]
+}
